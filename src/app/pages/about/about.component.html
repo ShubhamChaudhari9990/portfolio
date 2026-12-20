@@ -1,34 +1,159 @@
-<div class="container">
-    <div class="container">
-        <header>
-            <h1>About Us</h1>
-            <p>Welcome to my IT student portfolio</p>
-        </header>
-        <div class="skills">
-            <ul>
-                <li>Web Development
-                    <ul>
-                        <li>Angular</li>
-                        <li>html5</li>
-                        <li>CSS</li>
-                        <li>Bootstrap</li>
-                    </ul>
-                </li>
-                <li>Database
-                    <ul>
-                        <li>Sql</li>
-                        <li>Firebase</li>
-                    </ul>
-                </li>
-                <li>Programming
-                    <ul>
-                        <li>Java</li>
-                        <li>JavaScript</li>
-                        <li>TypeScript</li>
-                        <li>Node</li>
-                    </ul>
-                </li>
-            </ul>
-        </div>
+<section class="pf-section about-section">
+  <div class="pf-container">
+    <!-- Section Header -->
+    <div class="pf-section-header" appRevealOnScroll="fade-up">
+      <span class="pf-eyebrow">
+        <span class="pf-eyebrow-dot" aria-hidden="true"></span>
+        About Me
+      </span>
+      <h2 class="pf-section-title">
+        Crafting software that is <span class="pf-gradient-text">fast, clean &amp; built to last</span>
+      </h2>
+      <p class="pf-section-subtitle">
+        {{ experience.durationText }} turning product ideas into polished web and mobile
+        applications across the Angular, Ionic, Firebase, and Node.js ecosystem.
+      </p>
     </div>
-</div>
+
+    <!-- Intro + Highlights Grid -->
+    <div class="about-overview">
+      <div class="overview-story pf-card" appRevealOnScroll="fade-right">
+        <div class="story-badge-row">
+          <span class="story-tag">
+            <i class="fa fa-user-o" aria-hidden="true"></i>
+            Shubham Chaudhari
+          </span>
+          <span class="story-tag accent">
+            {{ experience.sinceLabel }}
+          </span>
+        </div>
+
+        <h3 class="story-heading">
+          Full-Stack Developer focused on real-world user experiences
+        </h3>
+
+        <p class="story-copy" *ngIf="about?.introduction; else defaultIntro">
+          {{ about.introduction }}
+        </p>
+        <ng-template #defaultIntro>
+          <p class="story-copy">
+            I'm a Full-Stack Developer with <strong>{{ experience.durationText }}</strong> of
+            experience designing, developing, and maintaining responsive web and cross-platform
+            mobile applications. My core strengths span <strong>Angular</strong>,
+            <strong>TypeScript</strong>, <strong>Ionic</strong>, <strong>Capacitor</strong>,
+            and the <strong>Firebase</strong> cloud suite.
+          </p>
+          <p class="story-copy">
+            From secure multi-provider authentication and real-time Firestore workflows to
+            third-party payment and communication integrations like <strong>Stripe</strong>,
+            <strong>SendGrid</strong>, and <strong>Twilio</strong>, I care deeply about
+            maintainable architecture, smooth UI motion, and dependable delivery.
+          </p>
+        </ng-template>
+
+        <div class="story-facts">
+          <div class="fact-box">
+            <span class="fact-val">{{ experience.decimal }}</span>
+            <span class="fact-lbl">Years.Months Exp</span>
+          </div>
+          <div class="fact-box">
+            <span class="fact-val">Web + App</span>
+            <span class="fact-lbl">Delivery Scope</span>
+          </div>
+          <div class="fact-box">
+            <span class="fact-val">End-to-End</span>
+            <span class="fact-lbl">UI to Cloud</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="capabilities-grid">
+        <div
+          class="capability-card pf-card"
+          *ngFor="let cap of capabilities; let i = index; trackBy: trackByTitle"
+          [style.--cap-accent]="cap.accent"
+          appRevealOnScroll="fade-up"
+          [revealDelay]="i * 75"
+        >
+          <span class="cap-icon">
+            <i class="fa" [ngClass]="cap.icon" aria-hidden="true"></i>
+          </span>
+          <h4>{{ cap.title }}</h4>
+          <p>{{ cap.description }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categorized Skills -->
+    <div class="skills-block">
+      <div class="sub-header" appRevealOnScroll="fade-up">
+        <h3>Technical Arsenal</h3>
+        <p>Technologies and tools I rely on to ship production software.</p>
+      </div>
+
+      <div class="skills-grid">
+        <div
+          class="skill-group-card pf-card"
+          *ngFor="let group of skillGroups; let i = index; trackBy: trackByTitle"
+          appRevealOnScroll="scale-in"
+          [revealDelay]="i * 70"
+        >
+          <div class="skill-group-head">
+            <span class="skill-group-icon">
+              <i class="fa" [ngClass]="group.icon" aria-hidden="true"></i>
+            </span>
+            <div>
+              <h4>{{ group.title }}</h4>
+              <span>{{ group.subtitle }}</span>
+            </div>
+          </div>
+
+          <div class="skill-chip-wrap">
+            <span class="skill-chip" *ngFor="let skill of group.items; trackBy: trackBySkillName">
+              <img
+                [src]="skill.icon"
+                [alt]="skill.name"
+                width="18"
+                height="18"
+                loading="lazy"
+                decoding="async"
+                class="skill-chip-icon"
+                [class.pf-invert-dark]="skill.invertOnDark"
+              />
+              <span>{{ skill.name }}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Career Journey Timeline -->
+    <div class="timeline-block">
+      <div class="sub-header" appRevealOnScroll="fade-up">
+        <h3>Engineering Journey</h3>
+        <p>Consistent growth from web fundamentals to full-stack &amp; mobile systems.</p>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-spine" aria-hidden="true"></div>
+
+        <div
+          class="timeline-item"
+          *ngFor="let step of journey; let i = index; trackBy: trackByTitle"
+          appRevealOnScroll="fade-left"
+          [revealDelay]="i * 110"
+        >
+          <span class="timeline-node" aria-hidden="true"></span>
+          <div class="timeline-card pf-card">
+            <span class="timeline-period">{{ step.period }}</span>
+            <h4>{{ step.title }}</h4>
+            <p>{{ step.description }}</p>
+            <div class="timeline-tags">
+              <span *ngFor="let tag of step.tags">{{ tag }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

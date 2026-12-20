@@ -14,8 +14,8 @@ export class AboutInfoComponent {
   constructor(
     private fb: FormBuilder,
     public afs: AngularFirestore,
-    private toastr: ToastrService, 
-    ) {}
+    private toastr: ToastrService,
+  ) { }
 
   ngOnInit() {
     this.myForm = this.fb.group({
@@ -28,16 +28,15 @@ export class AboutInfoComponent {
   }
 
   submitForm() {
-    debugger
-    if(this.myForm.valid) {
+    if (this.myForm.valid) {
       this.afs.collection("about").add(this.myForm.value)
-      .then(() => {
-        this.toastr.success('About Information save Successfully');
-        this.myForm.reset();
-      })
-      .catch((err) => {
-        console.log("ERROR = ",err);
-      })
+        .then(() => {
+          this.toastr.success('About Information save Successfully');
+          this.myForm.reset();
+        })
+        .catch(() => {
+          this.toastr.error('Failed to save About Information');
+        })
     }
     else {
       this.toastr.warning('Warning!, All fields are mandatory');

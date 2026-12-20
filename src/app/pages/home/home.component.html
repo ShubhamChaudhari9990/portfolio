@@ -1,30 +1,206 @@
-<div>
-  <div class="contain">
-    <!-- <mat-toolbar class="toolbar">
-      <span class="flex">
-        <button class="name" mat-raised-button color="primary">{{name}}</button>
-      </span>
-      <button class="button" mat-button color="primary" (click)="activateComponent('home')">Home</button>
-      <button class="button" mat-button color="primary" (click)="activateComponent('about')">About</button>
-      <button class="button" mat-button color="primary" (click)="activateComponent('project')">Projects</button>
-      <button class="button" mat-button color="primary" (click)="activateComponent('contact')">contact</button>
-    </mat-toolbar> -->
-    <!-- <ngb-carousel [interval]="3000" [showNavigationArrows]="arrow" *ngIf="images">
-      <ng-template ngbSlide *ngFor="let image of images">
-        <div class="picsum-img-wrapper">
-          <img [src]="image" alt="Random slide" class="carousel" />
+<section class="hero-section">
+  <!-- Ambient Background Layers -->
+  <div class="hero-bg" aria-hidden="true">
+    <div class="hero-dot-grid"></div>
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="aurora aurora-3"></div>
+  </div>
+
+  <div class="pf-container hero-inner">
+    <!-- Left Content Column -->
+    <div class="hero-content">
+      <div class="availability-pill hero-enter hero-delay-1">
+        <span class="status-dot-wrap" aria-hidden="true">
+          <span class="status-ping"></span>
+          <span class="status-dot"></span>
+        </span>
+        <span>Available for new opportunities</span>
+      </div>
+
+      <h1 class="hero-title hero-enter hero-delay-2">
+        Hi, I'm<br />
+        <span class="pf-gradient-text">Shubham Chaudhari</span>
+      </h1>
+
+      <div class="hero-role-row hero-enter hero-delay-3" aria-live="polite">
+        <span class="role-prefix">&lt;</span>
+        <span class="role-text">{{ currentRole }}</span>
+        <span class="role-cursor" aria-hidden="true">|</span>
+        <span class="role-suffix">/&gt;</span>
+      </div>
+
+      <p class="hero-description hero-enter hero-delay-4">
+        Software engineer with <strong>{{ experience.label }}</strong> of hands-on experience
+        architecting responsive web applications and cross-platform mobile apps with
+        <strong>Angular</strong>, <strong>Ionic</strong>, <strong>Firebase</strong>, and
+        <strong>Node.js</strong> — focused on clean code, smooth UX, and production reliability.
+      </p>
+
+      <div class="hero-actions hero-enter hero-delay-5">
+        <button
+          type="button"
+          class="pf-btn-primary"
+          (click)="activateComponent('project')"
+        >
+          <span>View Projects</span>
+          <i class="fa fa-arrow-right" aria-hidden="true"></i>
+        </button>
+
+        <button
+          type="button"
+          class="pf-btn-secondary"
+          (click)="activateComponent('contact')"
+        >
+          <i class="fa fa-paper-plane-o" aria-hidden="true"></i>
+          <span>Get in Touch</span>
+        </button>
+      </div>
+
+      <div class="hero-social-row hero-enter hero-delay-5">
+        <button
+          type="button"
+          class="hero-social-link"
+          (click)="openExternal(githubUrl)"
+          aria-label="GitHub profile"
+          title="GitHub"
+        >
+          <i class="fa fa-github" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="hero-social-link"
+          (click)="openExternal(linkedinUrl)"
+          aria-label="LinkedIn profile"
+          title="LinkedIn"
+        >
+          <i class="fa fa-linkedin" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="hero-social-link"
+          (click)="openMail()"
+          aria-label="Send email"
+          title="Email"
+        >
+          <i class="fa fa-envelope-o" aria-hidden="true"></i>
+        </button>
+        <span class="social-divider" aria-hidden="true"></span>
+        <span class="social-handle">{{ experience.sinceLabel }}</span>
+      </div>
+
+      <!-- Compact Stats Strip -->
+      <div class="hero-stats hero-enter hero-delay-6">
+        <div class="stat-item">
+          <span class="stat-value pf-gradient-text">{{ displayedExperience }}</span>
+          <span class="stat-label">Years Experience</span>
         </div>
-        <div class="carousel-caption">
-          <h3>No mouse navigation</h3>
-          <p>This carousel hides navigation arrows and indicators.</p>
+        <div class="stat-sep" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-value pf-gradient-text">{{ displayedTechCount }}+</span>
+          <span class="stat-label">Technologies &amp; Tools</span>
         </div>
-      </ng-template>
-    </ngb-carousel> -->
-    <div class="image-container">
-      <img src="../../../assets/1.jpg" alt="image">
-      <div class="text-overlay">
-        <p class="m-0" id="name">I am <span>{{ currentName}}</span><span id="cursor">_</span></p>
+        <div class="stat-sep" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-value pf-gradient-text">Full</span>
+          <span class="stat-label">Web &amp; Mobile Stack</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Editorial Portrait Column -->
+    <div class="hero-visual hero-enter hero-delay-3">
+      <div class="portrait-stage">
+        <!-- Decorative Orbit Ring -->
+        <div class="orbit-ring" aria-hidden="true">
+          <span class="orbit-node"></span>
+        </div>
+
+        <!-- 3D Tilt Card -->
+        <div
+          class="portrait-card"
+          [style.transform]="portraitTiltTransform"
+          (mousemove)="onPortraitMove($event)"
+          (mouseleave)="onPortraitLeave()"
+        >
+          <div class="portrait-spotlight" [ngStyle]="spotlightStyle" aria-hidden="true"></div>
+          <div class="portrait-image-wrap">
+            <img
+              src="assets/shubham-opt.jpg"
+              alt="Shubham Chaudhari — Full-Stack Developer"
+              width="800"
+              height="800"
+              fetchpriority="high"
+              decoding="async"
+              class="portrait-img"
+            />
+            <div class="portrait-gradient-scrim" aria-hidden="true"></div>
+          </div>
+
+          <div class="portrait-caption">
+            <div class="caption-left">
+              <span class="caption-name">{{ name }}</span>
+              <span class="caption-sub">Angular &middot; Firebase &middot; Ionic</span>
+            </div>
+            <span class="caption-badge">
+              <i class="fa fa-code" aria-hidden="true"></i>
+              {{ experience.decimal }} yrs
+            </span>
+          </div>
+        </div>
+
+        <!-- Floating Tech Badges -->
+        <div class="float-badge badge-top-left" aria-hidden="true">
+          <span class="badge-icon angular-dot">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d="M12 2L3 5.2l1.4 12L12 22l7.6-4.8 1.4-12L12 2zm0 2.3l5.7 12.6h-2.1l-1.2-2.9H9.6l-1.2 2.9H6.3L12 4.3zm1.6 7.8L12 8.2l-1.6 3.9h3.2z"/>
+            </svg>
+          </span>
+          <span>Angular</span>
+        </div>
+
+        <div class="float-badge badge-top-right" aria-hidden="true">
+          <span class="badge-icon nodejs-dot">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d="M12 1.8l8.8 5.1v10.2L12 22.2 3.2 17.1V6.9L12 1.8zm0 2.3L5.2 8v8L12 19.9 18.8 16V8L12 4.1zm-1.1 4.1h1.9v5.4c0 1.4-.7 2.2-2.2 2.2-.8 0-1.5-.2-2-.6l.7-1.4c.3.2.7.4 1.1.4.4 0 .6-.2.6-.7V8.2zm3.2 0h1.8l.1 1c.3-.1.6-.2 1-.2 1.1 0 1.8.6 1.8 1.5 0 .7-.4 1.2-1 1.4-.3.1-.7.2-1.2.2-.5 0-.8.2-.8.5 0 .3.3.5.9.5.6 0 1.2-.2 1.7-.5l.6 1.3c-.6.4-1.4.6-2.4.6-1.5 0-2.5-.7-2.5-1.9 0-1.1.8-1.8 2.1-1.9.5 0 .7-.1.7-.4 0-.2-.2-.4-.6-.4-.5 0-1.1.2-1.5.4l-.7-1.2z"/>
+            </svg>
+          </span>
+          <span>Node.js</span>
+        </div>
+
+        <div class="float-badge badge-mid-right" aria-hidden="true">
+          <span class="badge-icon firebase-dot">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d="M4.5 18.2L7.3 3.5c.1-.6.9-.7 1.2-.2l3 5.5 2.7-2.6c.4-.4 1-.2 1.2.3l4.1 11.7-7.5 4.3-7.5-4.3z"/>
+            </svg>
+          </span>
+          <span>Firebase</span>
+        </div>
+
+        <div class="float-badge badge-bottom-left" aria-hidden="true">
+          <span class="badge-icon ionic-dot">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="8.5"/>
+              <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>
+              <circle cx="18.2" cy="6.2" r="1.7" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span>Ionic &amp; Mobile</span>
+        </div>
       </div>
     </div>
   </div>
-</div>
+
+  <!-- Scroll Down Indicator -->
+  <button
+    type="button"
+    class="scroll-cue"
+    (click)="activateComponent('project')"
+    aria-label="Scroll to projects section"
+  >
+    <span class="scroll-mouse" aria-hidden="true">
+      <span class="scroll-wheel"></span>
+    </span>
+    <span class="scroll-label">Scroll to explore</span>
+  </button>
+</section>

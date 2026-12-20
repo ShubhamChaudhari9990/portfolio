@@ -1,31 +1,342 @@
-<div class="container">
-  <div class="container"> 
-    <header>
-        <h1>Projects</h1>
-        <p>Here are two mini projects developed using Firebase: an authentication
-           system and a CRUD application.</p>
-        <div class="d-flex justify-content-center" *ngFor="let project of about?.projects">
-          <button class="btn" (click)="showProject(project)">
-            <i class="fa fa-link fa-lg" aria-hidden="true"></i>
-          </button>
-        </div>
+<section class="pf-section projects-section">
+  <div class="pf-container">
+    <!-- Section Header -->
+    <div class="pf-section-header" appRevealOnScroll="fade-up">
+      <span class="pf-eyebrow">
+        <span class="pf-eyebrow-dot" aria-hidden="true"></span>
+        Selected Work &amp; Stack
+      </span>
+      <h2 class="pf-section-title">
+        Projects built with <span class="pf-gradient-text">modern architecture</span>
+      </h2>
+      <p class="pf-section-subtitle">
+        Real-world interfaces across authentication, cloud data management, and desktop
+        workflows — powered by Angular, Firebase, Ionic, and Node.js ecosystems.
+      </p>
+    </div>
 
-        <!-- integrations.component.html -->
-        <div class="integration-scroll-wrapper">
-          <div class="integration-scroll-track">
-            <div class="integration" *ngFor="let logo of logos">
-              <img [src]="logo.src" [alt]="logo.name" />
-              <p>{{ logo.name }}</p>
+    <!-- Dual-Row Seamless Tech Stack Marquee -->
+    <div class="tech-marquee-section" appRevealOnScroll="fade-up" [revealDelay]="100">
+      <div class="marquee-row">
+        <div class="marquee-track track-left">
+          <div class="marquee-group">
+            <div class="tech-pill" *ngFor="let tech of techRowOne; trackBy: trackByTech">
+              <span class="tech-icon-wrap" [style.--tech-color]="tech.color">
+                <img
+                  [src]="tech.icon"
+                  [alt]="tech.name"
+                  width="22"
+                  height="22"
+                  loading="lazy"
+                  decoding="async"
+                  class="tech-logo-img"
+                  [class.pf-invert-dark]="tech.invertOnDark"
+                />
+              </span>
+              <span class="tech-meta">
+                <span class="tech-name">{{ tech.name }}</span>
+                <span class="tech-cat">{{ tech.category }}</span>
+              </span>
+            </div>
+          </div>
+          <div class="marquee-group" aria-hidden="true">
+            <div class="tech-pill" *ngFor="let tech of techRowOne; trackBy: trackByTech">
+              <span class="tech-icon-wrap" [style.--tech-color]="tech.color">
+                <img
+                  [src]="tech.icon"
+                  [alt]=""
+                  width="22"
+                  height="22"
+                  loading="lazy"
+                  decoding="async"
+                  class="tech-logo-img"
+                  [class.pf-invert-dark]="tech.invertOnDark"
+                />
+              </span>
+              <span class="tech-meta">
+                <span class="tech-name">{{ tech.name }}</span>
+                <span class="tech-cat">{{ tech.category }}</span>
+              </span>
             </div>
           </div>
         </div>
-    </header>
-  </div>
-  <ngb-carousel [interval]="3000" [showNavigationArrows]="arrow" *ngIf="images">
-    <ng-template ngbSlide *ngFor="let image of images">
-      <div class="picsum-img-wrapper">
-        <img [src]="image" alt="Random slide" class="carousel" />
       </div>
-    </ng-template>
-  </ngb-carousel>
+
+      <div class="marquee-row">
+        <div class="marquee-track track-right">
+          <div class="marquee-group">
+            <div class="tech-pill" *ngFor="let tech of techRowTwo; trackBy: trackByTech">
+              <span class="tech-icon-wrap" [style.--tech-color]="tech.color">
+                <img
+                  [src]="tech.icon"
+                  [alt]="tech.name"
+                  width="22"
+                  height="22"
+                  loading="lazy"
+                  decoding="async"
+                  class="tech-logo-img"
+                  [class.pf-invert-dark]="tech.invertOnDark"
+                />
+              </span>
+              <span class="tech-meta">
+                <span class="tech-name">{{ tech.name }}</span>
+                <span class="tech-cat">{{ tech.category }}</span>
+              </span>
+            </div>
+          </div>
+          <div class="marquee-group" aria-hidden="true">
+            <div class="tech-pill" *ngFor="let tech of techRowTwo; trackBy: trackByTech">
+              <span class="tech-icon-wrap" [style.--tech-color]="tech.color">
+                <img
+                  [src]="tech.icon"
+                  [alt]=""
+                  width="22"
+                  height="22"
+                  loading="lazy"
+                  decoding="async"
+                  class="tech-logo-img"
+                  [class.pf-invert-dark]="tech.invertOnDark"
+                />
+              </span>
+              <span class="tech-meta">
+                <span class="tech-name">{{ tech.name }}</span>
+                <span class="tech-cat">{{ tech.category }}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-bar" role="tablist" aria-label="Filter projects" appRevealOnScroll="fade-up" [revealDelay]="140">
+      <button
+        *ngFor="let filter of filters"
+        type="button"
+        role="tab"
+        class="filter-tab"
+        [class.is-active]="activeFilter === filter.id"
+        [attr.aria-selected]="activeFilter === filter.id"
+        (click)="setFilter(filter.id)"
+      >
+        {{ filter.label }}
+      </button>
+    </div>
+
+    <!-- Featured Projects Showcase Grid -->
+    <div class="projects-list">
+      <article
+        *ngFor="let project of filteredProjects; let idx = index; trackBy: trackById"
+        class="project-card pf-card"
+        [class.is-reversed]="idx % 2 === 1"
+        [style.--card-accent]="project.accent"
+        appRevealOnScroll="fade-up"
+        [revealDelay]="idx * 90"
+      >
+        <!-- Media Preview Column -->
+        <div class="project-media">
+          <div
+            class="media-frame"
+            (click)="openLightbox(project, project.activeSlide)"
+            role="button"
+            tabindex="0"
+            (keydown.enter)="openLightbox(project, project.activeSlide)"
+            [attr.aria-label]="'Inspect ' + project.title + ' screenshots'"
+          >
+            <img
+              [src]="project.slides[project.activeSlide].src"
+              [alt]="project.slides[project.activeSlide].caption"
+              width="1280"
+              height="711"
+              loading="lazy"
+              decoding="async"
+              class="media-img"
+            />
+            <div class="media-overlay">
+              <span class="zoom-pill">
+                <i class="fa fa-expand" aria-hidden="true"></i>
+                Preview Gallery
+              </span>
+            </div>
+
+            <!-- Slide Controls for Multi-Image Projects -->
+            <ng-container *ngIf="project.slides.length > 1">
+              <button
+                type="button"
+                class="slide-nav slide-prev"
+                (click)="prevSlide(project, $event)"
+                aria-label="Previous screenshot"
+              >
+                <i class="fa fa-chevron-left" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                class="slide-nav slide-next"
+                (click)="nextSlide(project, $event)"
+                aria-label="Next screenshot"
+              >
+                <i class="fa fa-chevron-right" aria-hidden="true"></i>
+              </button>
+              <span class="slide-counter">
+                {{ project.activeSlide + 1 }} / {{ project.slides.length }}
+              </span>
+            </ng-container>
+          </div>
+
+          <!-- Thumbnail Strip -->
+          <div class="thumb-strip" *ngIf="project.slides.length > 1">
+            <button
+              *ngFor="let slide of project.slides; let sIdx = index"
+              type="button"
+              class="thumb-btn"
+              [class.is-active]="project.activeSlide === sIdx"
+              (click)="selectSlide(project, sIdx, $event)"
+              [attr.aria-label]="'View slide ' + (sIdx + 1) + ': ' + slide.caption"
+            >
+              <img
+                [src]="slide.src"
+                [alt]="slide.caption"
+                width="68"
+                height="44"
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+          </div>
+          <p class="media-caption">{{ project.slides[project.activeSlide].caption }}</p>
+        </div>
+
+        <!-- Details Column -->
+        <div class="project-info">
+          <div class="project-top-meta">
+            <span class="project-index">0{{ idx + 1 }}</span>
+            <span class="project-cat-pill">{{ project.categoryLabel }}</span>
+          </div>
+
+          <h3 class="project-title">{{ project.title }}</h3>
+          <p class="project-subtitle">{{ project.subtitle }}</p>
+          <p class="project-desc">{{ project.description }}</p>
+
+          <ul class="project-highlights">
+            <li *ngFor="let point of project.highlights">
+              <i class="fa fa-check-circle" aria-hidden="true"></i>
+              <span>{{ point }}</span>
+            </li>
+          </ul>
+
+          <div class="project-tags">
+            <span class="tag-chip" *ngFor="let tag of project.tags">{{ tag }}</span>
+          </div>
+
+          <div class="project-actions">
+            <button
+              type="button"
+              class="pf-btn-secondary btn-sm-custom"
+              (click)="openLightbox(project, project.activeSlide)"
+            >
+              <i class="fa fa-picture-o" aria-hidden="true"></i>
+              <span>Explore Screens ({{ project.slides.length }})</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Live Firestore Projects (Preserved from Admin CMS) -->
+    <div class="live-projects-wrap" *ngIf="dynamicProjects.length > 0" appRevealOnScroll="fade-up">
+      <div class="live-projects-head">
+        <span class="pf-eyebrow">
+          <span class="pf-eyebrow-dot" aria-hidden="true"></span>
+          Live Links
+        </span>
+        <h3>Additional Published Projects</h3>
+      </div>
+
+      <div class="live-projects-grid">
+        <div class="live-project-card pf-card" *ngFor="let proj of dynamicProjects">
+          <div class="live-project-meta">
+            <span class="live-icon">
+              <i class="fa fa-rocket" aria-hidden="true"></i>
+            </span>
+            <div>
+              <h4>{{ proj.name || proj.title || 'Live Project' }}</h4>
+              <p>{{ proj.description || proj.projectUrl }}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="pf-btn-primary btn-sm-custom"
+            (click)="showProject(proj)"
+          >
+            <span>Open</span>
+            <i class="fa fa-external-link" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Screenshot Lightbox Modal -->
+<div
+  class="lightbox-backdrop"
+  *ngIf="lightboxOpen && lightboxProject"
+  (click)="closeLightbox()"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="lightboxProject.title + ' screenshot gallery'"
+>
+  <div class="lightbox-dialog" (click)="$event.stopPropagation()">
+    <div class="lightbox-header">
+      <div>
+        <h3 class="lightbox-title">{{ lightboxProject.title }}</h3>
+        <p class="lightbox-counter">
+          Screen {{ lightboxIndex + 1 }} of {{ lightboxProject.slides.length }}
+        </p>
+      </div>
+      <button
+        type="button"
+        class="lightbox-close"
+        (click)="closeLightbox()"
+        aria-label="Close gallery"
+      >
+        <i class="fa fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="lightbox-stage">
+      <button
+        *ngIf="lightboxProject.slides.length > 1"
+        type="button"
+        class="lb-nav lb-prev"
+        (click)="lightboxPrev($event)"
+        aria-label="Previous image"
+      >
+        <i class="fa fa-chevron-left" aria-hidden="true"></i>
+      </button>
+
+      <img
+        [src]="lightboxProject.slides[lightboxIndex].src"
+        [alt]="lightboxProject.slides[lightboxIndex].caption"
+        width="1280"
+        height="711"
+        decoding="async"
+        class="lightbox-img"
+      />
+
+      <button
+        *ngIf="lightboxProject.slides.length > 1"
+        type="button"
+        class="lb-nav lb-next"
+        (click)="lightboxNext($event)"
+        aria-label="Next image"
+      >
+        <i class="fa fa-chevron-right" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <p class="lightbox-caption">
+      {{ lightboxProject.slides[lightboxIndex].caption }}
+    </p>
+  </div>
 </div>

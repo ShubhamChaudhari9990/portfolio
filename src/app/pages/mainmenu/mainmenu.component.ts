@@ -1,51 +1,217 @@
-import { Component, ElementRef } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  NgZone,
+  OnDestroy,
+  OnInit,
+} from '@angular/core';
+import { getExperienceInfo, ExperienceInfo } from '../shared/experience.util';
+
+interface NavItem {
+  id: string;
+  label: string;
+}
 
 @Component({
   selector: 'app-mainmenu',
   templateUrl: './mainmenu.component.html',
-  styleUrls: ['./mainmenu.component.css']
+  styleUrls: ['./mainmenu.component.css'],
 })
-export class MainmenuComponent {
+export class MainmenuComponent implements OnInit, OnDestroy {
+  readonly name = 'Shubham Chaudhari';
+  readonly email = 'shubhamchaudhari9990@gmail.com';
+  readonly linkedinUrl = 'https://www.linkedin.com/in/shubham-chaudhari-0b89b3242/';
+  readonly githubUrl = 'https://github.com/ShubhamChaudhari9990';
+
+  readonly navItems: NavItem[] = [
+    { id: 'home', label: 'Home' },
+    { id: 'project', label: 'Projects' },
+    { id: 'about', label: 'About' },
+    { id: 'contact', label: 'Contact' },
+  ];
 
   activeComponent = 'home';
-  name = 'Shubham Chaudhari';
+  isScrolled = false;
+  scrollProgress = 0;
+  mobileMenuOpen = false;
+  profileModalOpen = false;
+  isDarkTheme = true;
+  experience: ExperienceInfo = getExperienceInfo();
 
-  constructor(private el: ElementRef){}
+  private sectionObserver?: IntersectionObserver;
+  private scrollRafId?: number;
+  private readonly boundOnScroll = () => this.scheduleScrollUpdate();
 
-  activateComponent(sectionId: string): void {
-    // this.activeComponent = component;
-    const section = this.el.nativeElement.querySelector(`#${sectionId}`);
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth' });
+  constructor(private ngZone: NgZone) {}
+
+  ngOnInit(): void {
+    this.initTheme();
+    this.updateScrollState();
+    this.setupSectionObserver();
+    this.ngZone.runOutsideAngular(() => {
+      window.addEventListener('scroll', this.boundOnScroll, { passive: true });
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.sectionObserver?.disconnect();
+    window.removeEventListener('scroll', this.boundOnScroll);
+    if (this.scrollRafId !== undefined) {
+      cancelAnimationFrame(this.scrollRafId);
+    }
+    this.setBodyScrollLock(false);
+  }
+
+  private scheduleScrollUpdate(): void {
+    if (this.scrollRafId !== undefined) {
+      return;
+    }
+    this.scrollRafId = requestAnimationFrame(() => {
+      this.scrollRafId = undefined;
+      const prevScrolled = this.isScrolled;
+      const prevProgress = this.scrollProgress;
+      this.updateScrollState();
+      if (
+        prevScrolled !== this.isScrolled ||
+        Math.abs(prevProgress - this.scrollProgress) >= 0.2
+      ) {
+        this.ngZone.run(() => {
+          // Trigger change detection only when header state or progress visibly changed.
+        });
+      }
+    });
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.profileModalOpen) {
+      this.closeProfileModal();
+    } else if (this.mobileMenuOpen) {
+      this.mobileMenuOpen = false;
+      this.setBodyScrollLock(false);
     }
   }
 
-  openMail() {
-    const email = 'shubhamchaudhari9990@gmail.com';
-    const subject = 'Hello';
-    const body = 'I would like to inquire about ...';
-    const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailtoLink;  }
-
-    openLinkedInProfile() {
-      window.open('https://www.linkedin.com/in/shubham-chaudhari-0b89b3242/', '_blank');
-    }
-
-    openGithubProfile() {
-      window.open('https://github.com/ShubhamChaudhari9990','_blank');
-    }
-
-    returnTotalExperience() {
-      const startDate = new Date(2022, 4);
-      const currentDate = new Date();
-
-      let years = currentDate.getFullYear() - startDate.getFullYear();
-      let months = currentDate.getMonth() - startDate.getMonth();
-
-      if (months < 0) {
-        years--;
-        months += 12;
+  private initTheme(): void {
+    try {
+      const saved = localStorage.getItem('portfolio-theme');
+      if (saved === 'light' || saved === 'dark') {
+        this.isDarkTheme = saved === 'dark';
       }
-      return `${years}.${months}`;
+    } catch {
+      this.isDarkTheme = true;
     }
+    this.applyTheme();
+  }
+
+  toggleTheme(): void {
+    this.isDarkTheme = !this.isDarkTheme;
+    this.applyTheme();
+    try {
+      localStorage.setItem('portfolio-theme', this.isDarkTheme ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors in restricted contexts.
+    }
+  }
+
+  private applyTheme(): void {
+    const theme = this.isDarkTheme ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', this.isDarkTheme ? '#070B14' : '#F8FAFC');
+    }
+  }
+
+  private updateScrollState(): void {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    this.isScrolled = scrollTop > 24;
+
+    const docHeight =
+      document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    this.scrollProgress = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+  }
+
+  private setupSectionObserver(): void {
+    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
+      return;
+    }
+
+    this.sectionObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          this.activeComponent = visible[0].target.id;
+        }
+      },
+      {
+        rootMargin: '-30% 0px -45% 0px',
+        threshold: [0.1, 0.25, 0.5, 0.75],
+      }
+    );
+
+    setTimeout(() => {
+      this.navItems.forEach((item) => {
+        const target = document.getElementById(item.id);
+        if (target) {
+          this.sectionObserver?.observe(target);
+        }
+      });
+    }, 100);
+  }
+
+  activateComponent(sectionId: string): void {
+    this.activeComponent = sectionId;
+    this.mobileMenuOpen = false;
+    this.setBodyScrollLock(false);
+
+    const section = document.getElementById(sectionId);
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  toggleMobileMenu(): void {
+    this.mobileMenuOpen = !this.mobileMenuOpen;
+    this.setBodyScrollLock(this.mobileMenuOpen);
+  }
+
+  openProfileModal(): void {
+    this.mobileMenuOpen = false;
+    this.profileModalOpen = true;
+    this.setBodyScrollLock(true);
+  }
+
+  closeProfileModal(): void {
+    this.profileModalOpen = false;
+    this.setBodyScrollLock(false);
+  }
+
+  private setBodyScrollLock(locked: boolean): void {
+    document.body.style.overflow = locked ? 'hidden' : '';
+  }
+
+  openMail(): void {
+    const subject = 'Portfolio Inquiry';
+    const body = 'Hi Shubham,\n\nI would like to connect regarding ';
+    window.location.href = `mailto:${this.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
+  openLinkedInProfile(): void {
+    window.open(this.linkedinUrl, '_blank', 'noopener,noreferrer');
+  }
+
+  openGithubProfile(): void {
+    window.open(this.githubUrl, '_blank', 'noopener,noreferrer');
+  }
+
+  returnTotalExperience(): string {
+    return this.experience.decimal;
+  }
+
+  trackByNavId(_index: number, item: NavItem): string {
+    return item.id;
+  }
 }

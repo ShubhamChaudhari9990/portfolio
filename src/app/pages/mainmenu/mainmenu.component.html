@@ -1,49 +1,211 @@
-<mat-toolbar class="toolbar">
-    <span class="flex">
-        <div class="profile-container">
-            <img src="../../../assets/shubham.jpeg" alt="Profile Image" class="profile-image" 
-                data-bs-toggle="modal" data-bs-target="#exampleModal">
-        </div>
-    </span>
-    <span class="spacer"></span>
-    <button class="btn button" (click)="activateComponent('home')">Home</button>
-    <button class="btn button" (click)="activateComponent('project')">Projects</button>
-    <button class="btn button" (click)="activateComponent('about')">About</button>
-    <button class="btn button" (click)="activateComponent('contact')">Contact</button>
-</mat-toolbar>
-<div class="slider">
-    <app-home id="home"></app-home>
-    <app-projects id="project"></app-projects>
-    <app-about id="about"></app-about>
-    <app-contact id="contact"></app-contact>
-    <app-footer></app-footer>
-</div>
-<div class="modal fade" id="exampleModal">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header d-flex justify-content-between align-content-center">
-                <h1 class="modal-title m-0" id="exampleModalLabel">Profile</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div class="d-flex justify-content-center">
-                    <img src="../../../assets/shubham.jpeg" alt="Profile Image" class="modal-img rounded">
-                </div>
-                <div class="d-flex justify-content-center p-3 pb-0">
-                    <button class="btn" (click)="openMail()">
-                        <i class="fa fa-envelope fa-lg" aria-hidden="true"></i>
-                    </button>
-                    <button class="btn" (click)="openLinkedInProfile()">
-                        <i class="fa fa-linkedin fa-lg" aria-hidden="true"></i>
-                    </button>
-                    <button class="btn" (click)="openGithubProfile()">
-                        <i class="fa fa-github-square fa-lg" aria-hidden="true"></i>
-                    </button>
-                </div>
-                <div class="p-3">
-                    <p>I am a passionate Full-Stack Developer specializing in Angular with over {{returnTotalExperience()}} years of experience in building dynamic and responsive web applications. Proficient in both front-end and back-end technologies, I aim to deliver high-quality software solutions that enhance user experiences.</p>
-                </div>
-            </div>
-        </div>
+<header class="site-header" [class.is-scrolled]="isScrolled">
+  <div class="scroll-progress" [style.width.%]="scrollProgress" aria-hidden="true"></div>
+
+  <div class="pf-container header-inner">
+    <!-- Brand / Profile Trigger -->
+    <button
+      type="button"
+      class="brand-btn"
+      (click)="openProfileModal()"
+      aria-label="Open Shubham Chaudhari profile summary"
+    >
+      <span class="brand-avatar-ring">
+        <img
+          src="assets/shubham-opt.jpg"
+          alt="Shubham Chaudhari"
+          width="40"
+          height="40"
+          decoding="async"
+          class="brand-avatar"
+        />
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">Shubham<span class="brand-dot">.</span></span>
+        <span class="brand-role">Full-Stack Dev</span>
+      </span>
+    </button>
+
+    <!-- Desktop Navigation -->
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <button
+        *ngFor="let item of navItems; trackBy: trackByNavId"
+        type="button"
+        class="nav-link"
+        [class.is-active]="activeComponent === item.id"
+        (click)="activateComponent(item.id)"
+      >
+        {{ item.label }}
+        <span class="nav-indicator" aria-hidden="true"></span>
+      </button>
+    </nav>
+
+    <!-- Right Actions -->
+    <div class="header-actions">
+      <button
+        type="button"
+        class="icon-action-btn theme-toggle"
+        (click)="toggleTheme()"
+        [attr.aria-label]="isDarkTheme ? 'Switch to light theme' : 'Switch to dark theme'"
+        [attr.title]="isDarkTheme ? 'Light mode' : 'Dark mode'"
+      >
+        <i class="fa" [ngClass]="isDarkTheme ? 'fa-sun-o' : 'fa-moon-o'" aria-hidden="true"></i>
+      </button>
+
+      <button
+        type="button"
+        class="header-cta"
+        (click)="activateComponent('contact')"
+      >
+        <span>Hire Me</span>
+        <i class="fa fa-arrow-right" aria-hidden="true"></i>
+      </button>
+
+      <button
+        type="button"
+        class="icon-action-btn mobile-toggle"
+        (click)="toggleMobileMenu()"
+        [attr.aria-expanded]="mobileMenuOpen"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="hamburger" [class.is-open]="mobileMenuOpen">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
     </div>
+  </div>
+</header>
+
+<!-- Mobile Drawer -->
+<div class="mobile-backdrop" *ngIf="mobileMenuOpen" (click)="toggleMobileMenu()"></div>
+<aside class="mobile-drawer" [class.is-open]="mobileMenuOpen" aria-label="Mobile navigation">
+  <div class="mobile-drawer-head">
+    <span class="drawer-title">Menu</span>
+    <button
+      type="button"
+      class="icon-action-btn"
+      (click)="toggleMobileMenu()"
+      aria-label="Close navigation menu"
+    >
+      <i class="fa fa-times" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <nav class="mobile-nav">
+    <button
+      *ngFor="let item of navItems; let i = index; trackBy: trackByNavId"
+      type="button"
+      class="mobile-nav-link"
+      [class.is-active]="activeComponent === item.id"
+      [style.transitionDelay]="(i * 45) + 'ms'"
+      (click)="activateComponent(item.id)"
+    >
+      <span class="mobile-nav-index">0{{ i + 1 }}</span>
+      <span>{{ item.label }}</span>
+      <i class="fa fa-angle-right" aria-hidden="true"></i>
+    </button>
+  </nav>
+
+  <div class="mobile-drawer-footer">
+    <button type="button" class="pf-btn-primary drawer-cta" (click)="activateComponent('contact')">
+      Let's Connect
+    </button>
+    <div class="mobile-socials">
+      <button type="button" (click)="openMail()" aria-label="Email">
+        <i class="fa fa-envelope" aria-hidden="true"></i>
+      </button>
+      <button type="button" (click)="openLinkedInProfile()" aria-label="LinkedIn">
+        <i class="fa fa-linkedin" aria-hidden="true"></i>
+      </button>
+      <button type="button" (click)="openGithubProfile()" aria-label="GitHub">
+        <i class="fa fa-github" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Content Sections -->
+<main class="page-main">
+  <app-home id="home" (navigate)="activateComponent($event)"></app-home>
+  <div class="pf-section-divider"></div>
+  <app-projects id="project"></app-projects>
+  <div class="pf-section-divider"></div>
+  <app-about id="about"></app-about>
+  <div class="pf-section-divider"></div>
+  <app-contact id="contact"></app-contact>
+  <app-footer (navigate)="activateComponent($event)"></app-footer>
+</main>
+
+<!-- Profile Quick-View Modal -->
+<div
+  class="profile-modal-backdrop"
+  *ngIf="profileModalOpen"
+  (click)="closeProfileModal()"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="profileModalTitle"
+>
+  <div class="profile-modal-card" (click)="$event.stopPropagation()">
+    <button
+      type="button"
+      class="modal-close-btn"
+      (click)="closeProfileModal()"
+      aria-label="Close profile dialog"
+    >
+      <i class="fa fa-times" aria-hidden="true"></i>
+    </button>
+
+    <div class="modal-banner"></div>
+
+    <div class="modal-body-content">
+      <div class="modal-avatar-wrap">
+        <img
+          src="assets/shubham-opt.jpg"
+          alt="Shubham Chaudhari portrait"
+          width="108"
+          height="108"
+          loading="lazy"
+          decoding="async"
+          class="modal-avatar"
+        />
+        <span class="modal-status-dot" title="Available for opportunities"></span>
+      </div>
+
+      <h2 id="profileModalTitle" class="modal-name">{{ name }}</h2>
+      <p class="modal-role">Full-Stack Developer &middot; Angular &amp; Firebase</p>
+
+      <div class="modal-meta-row">
+        <span class="modal-chip">
+          <i class="fa fa-briefcase" aria-hidden="true"></i>
+          {{ experience.label }} Exp
+        </span>
+        <span class="modal-chip">
+          <i class="fa fa-calendar" aria-hidden="true"></i>
+          {{ experience.sinceLabel }}
+        </span>
+      </div>
+
+      <p class="modal-bio">
+        Passionate Full-Stack Developer specializing in Angular, Ionic, Firebase, and Node.js with
+        {{ experience.durationText }} of experience building dynamic, scalable, and
+        responsive web and mobile applications.
+      </p>
+
+      <div class="modal-socials">
+        <button type="button" class="modal-social-btn" (click)="openMail()" aria-label="Send Email">
+          <i class="fa fa-envelope" aria-hidden="true"></i>
+          <span>Email</span>
+        </button>
+        <button type="button" class="modal-social-btn" (click)="openLinkedInProfile()" aria-label="Open LinkedIn">
+          <i class="fa fa-linkedin" aria-hidden="true"></i>
+          <span>LinkedIn</span>
+        </button>
+        <button type="button" class="modal-social-btn" (click)="openGithubProfile()" aria-label="Open GitHub">
+          <i class="fa fa-github" aria-hidden="true"></i>
+          <span>GitHub</span>
+        </button>
+      </div>
+    </div>
+  </div>
 </div>

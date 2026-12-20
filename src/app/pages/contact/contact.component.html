@@ -1,38 +1,188 @@
-<div class="contact-container">
-    <div class="container"> 
-        <header>
-            <h1>Contact Us</h1>
-            <p>If you have any questions or inquiries, please feel free to contact us.</p>
-        </header>
+<section class="pf-section contact-section">
+  <div class="pf-container">
+    <!-- Section Header -->
+    <div class="pf-section-header" appRevealOnScroll="fade-up">
+      <span class="pf-eyebrow">
+        <span class="pf-eyebrow-dot" aria-hidden="true"></span>
+        Get In Touch
+      </span>
+      <h2 class="pf-section-title">
+        Let's build something <span class="pf-gradient-text">impactful together</span>
+      </h2>
+      <p class="pf-section-subtitle">
+        Open to full-time engineering roles, freelance builds, and technical collaborations.
+        Drop a message and I'll respond promptly.
+      </p>
     </div>
-    <div class="form">
-      <div class="p-3 pt-0">
-        <button class="btn" (click)="openMail()">
-            <i class="fa fa-envelope fa-lg" aria-hidden="true"></i>
-        </button>
-        <button class="btn" (click)="openLinkedInProfile()">
-            <i class="fa fa-linkedin fa-lg" aria-hidden="true"></i>
-        </button>
-        <button class="btn" (click)="openGithubProfile()">
-            <i class="fa fa-github-square fa-lg" aria-hidden="true"></i>
-        </button>
-    </div>
-        <form class="contact-form" [formGroup]="myForm" (ngSubmit)="submitContact()">
-          <label for="name">Your Name</label>
-          <input type="text" id="name" name="name" formControlName="name">
-          <div *ngIf="myForm.get('name')?.hasError('required') && myForm.get('name')?.touched">
-            Name is required.
-          </div>
-          
-    
-          <label for="email">Your Email</label>
-          <input type="email" id="email" name="email" formControlName="email">
 
-          <label for="message">Your Message</label>
-          <textarea id="message" name="message" rows="6" formControlName="message"></textarea>
-      
-          <button type="submit">Send Message ✅</button>
+    <div class="contact-grid">
+      <!-- Left Info & Channels Column -->
+      <div class="contact-channels" appRevealOnScroll="fade-right">
+        <div class="channel-intro pf-card">
+          <div class="availability-line">
+            <span class="status-dot-sm" aria-hidden="true"></span>
+            <span>Currently open to opportunities</span>
+          </div>
+          <h3>Reach out directly</h3>
+          <p>
+            Whether you have a role in mind, a web or mobile product to build, or just want to
+            talk Angular &amp; Firebase — feel free to connect via email, LinkedIn, or GitHub.
+          </p>
+        </div>
+
+        <!-- Email Card with Copy Action -->
+        <div class="channel-card pf-card">
+          <button type="button" class="channel-main" (click)="openMail()">
+            <span class="channel-icon email-accent">
+              <i class="fa fa-envelope-o" aria-hidden="true"></i>
+            </span>
+            <span class="channel-text">
+              <span class="channel-label">Email</span>
+              <span class="channel-value">{{ email }}</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            class="copy-btn"
+            (click)="copyEmail()"
+            [attr.aria-label]="emailCopied ? 'Email copied' : 'Copy email address'"
+            [title]="emailCopied ? 'Copied!' : 'Copy email'"
+          >
+            <i class="fa" [ngClass]="emailCopied ? 'fa-check' : 'fa-clone'" aria-hidden="true"></i>
+            <span>{{ emailCopied ? 'Copied' : 'Copy' }}</span>
+          </button>
+        </div>
+
+        <!-- LinkedIn Card -->
+        <button type="button" class="channel-card channel-clickable pf-card" (click)="openLinkedInProfile()">
+          <span class="channel-main">
+            <span class="channel-icon linkedin-accent">
+              <i class="fa fa-linkedin" aria-hidden="true"></i>
+            </span>
+            <span class="channel-text">
+              <span class="channel-label">LinkedIn</span>
+              <span class="channel-value">Connect professionally</span>
+            </span>
+          </span>
+          <span class="channel-arrow">
+            <i class="fa fa-external-link" aria-hidden="true"></i>
+          </span>
+        </button>
+
+        <!-- GitHub Card -->
+        <button type="button" class="channel-card channel-clickable pf-card" (click)="openGithubProfile()">
+          <span class="channel-main">
+            <span class="channel-icon github-accent">
+              <i class="fa fa-github" aria-hidden="true"></i>
+            </span>
+            <span class="channel-text">
+              <span class="channel-label">GitHub</span>
+              <span class="channel-value">ShubhamChaudhari9990</span>
+            </span>
+          </span>
+          <span class="channel-arrow">
+            <i class="fa fa-external-link" aria-hidden="true"></i>
+          </span>
+        </button>
+      </div>
+
+      <!-- Right Contact Form Column -->
+      <div class="contact-form-card pf-card" appRevealOnScroll="fade-left" [revealDelay]="100">
+        <h3>Send a message</h3>
+        <p class="form-sub">All fields are required. Your details are kept private.</p>
+
+        <form class="modern-form" [formGroup]="myForm" (ngSubmit)="submitContact()" novalidate>
+          <div class="field-group">
+            <label for="contact-name">Your Name</label>
+            <input
+              type="text"
+              id="contact-name"
+              formControlName="name"
+              placeholder="e.g. Alex Sharma"
+              autocomplete="name"
+              [class.is-invalid]="myForm.get('name')?.invalid && myForm.get('name')?.touched"
+            />
+            <span
+              class="field-error"
+              *ngIf="myForm.get('name')?.hasError('required') && myForm.get('name')?.touched"
+            >
+              Please enter your name.
+            </span>
+            <span
+              class="field-error"
+              *ngIf="myForm.get('name')?.hasError('minlength') && myForm.get('name')?.touched"
+            >
+              Name must be at least 2 characters.
+            </span>
+          </div>
+
+          <div class="field-group">
+            <label for="contact-email">Email Address</label>
+            <input
+              type="email"
+              id="contact-email"
+              formControlName="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              [class.is-invalid]="myForm.get('email')?.invalid && myForm.get('email')?.touched"
+            />
+            <span
+              class="field-error"
+              *ngIf="myForm.get('email')?.hasError('required') && myForm.get('email')?.touched"
+            >
+              Please enter your email address.
+            </span>
+            <span
+              class="field-error"
+              *ngIf="myForm.get('email')?.hasError('email') && myForm.get('email')?.touched"
+            >
+              Please enter a valid email address.
+            </span>
+          </div>
+
+          <div class="field-group">
+            <label for="contact-message">Your Message</label>
+            <textarea
+              id="contact-message"
+              formControlName="message"
+              rows="5"
+              placeholder="Tell me about the project, role, or question..."
+              [class.is-invalid]="myForm.get('message')?.invalid && myForm.get('message')?.touched"
+            ></textarea>
+            <span
+              class="field-error"
+              *ngIf="myForm.get('message')?.hasError('required') && myForm.get('message')?.touched"
+            >
+              Please write a short message.
+            </span>
+            <span
+              class="field-error"
+              *ngIf="myForm.get('message')?.hasError('minlength') && myForm.get('message')?.touched"
+            >
+              Message should be at least 10 characters long.
+            </span>
+          </div>
+
+          <button
+            type="submit"
+            class="pf-btn-primary submit-btn"
+            [disabled]="isSubmitting"
+          >
+            <ng-container *ngIf="!isSubmitting && !submitSuccess">
+              <span>Send Message</span>
+              <i class="fa fa-paper-plane-o" aria-hidden="true"></i>
+            </ng-container>
+            <ng-container *ngIf="isSubmitting">
+              <i class="fa fa-spinner fa-spin" aria-hidden="true"></i>
+              <span>Sending...</span>
+            </ng-container>
+            <ng-container *ngIf="!isSubmitting && submitSuccess">
+              <i class="fa fa-check-circle" aria-hidden="true"></i>
+              <span>Message Sent!</span>
+            </ng-container>
+          </button>
         </form>
+      </div>
     </div>
   </div>
-  
+</section>

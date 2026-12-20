@@ -1,4 +1,549 @@
-/* You can add global styles to this file, and also import other style files */
+/* ==========================================================================
+   Shubham Chaudhari — Portfolio Design System & Motion Tokens
+   Dual Theme: Obsidian Dark (default) + Crisp Slate Light
+   ========================================================================== */
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surface & Canvas */
+  --bg-base: #070b14;
+  --bg-surface: #0d1322;
+  --bg-surface-alt: #11192e;
+  --bg-elevated: rgba(15, 23, 42, 0.76);
+  --bg-card: rgba(15, 23, 42, 0.62);
+  --bg-card-hover: rgba(20, 31, 56, 0.85);
+  --bg-header-scrolled: rgba(7, 11, 20, 0.82);
+  --bg-input: rgba(15, 23, 42, 0.78);
+  --bg-pill: rgba(56, 189, 248, 0.1);
+  --bg-pill-neutral: rgba(148, 163, 184, 0.08);
+  --bg-modal-backdrop: rgba(3, 6, 14, 0.78);
+
+  /* Typography */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-inverse: #070b14;
+
+  /* Borders */
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --border-accent: rgba(56, 189, 248, 0.42);
+
+  /* Accents */
+  --accent-primary: #38bdf8;
+  --accent-secondary: #818cf8;
+  --accent-tertiary: #a78bfa;
+  --accent-emerald: #34d399;
+  --accent-amber: #fbbf24;
+  --accent-rose: #fb7185;
+  --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #c084fc 100%);
+  --accent-gradient-soft: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(129, 140, 248, 0.12));
+
+  /* Shadows & Glows */
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 40px rgba(56, 189, 248, 0.16);
+
+  /* Grid & Aurora */
+  --grid-dot: rgba(148, 163, 184, 0.12);
+  --aurora-1: rgba(56, 189, 248, 0.22);
+  --aurora-2: rgba(129, 140, 248, 0.2);
+  --aurora-3: rgba(192, 132, 252, 0.12);
+  --marquee-fade: #070b14;
+  --portrait-filter: contrast(1.06) brightness(0.98);
+
+  /* Fonts */
+  --font-display: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', 'Roboto', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing & Radii */
+  --header-height: 76px;
+  --container-max: 1200px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 180ms var(--ease-smooth);
+  --transition-base: 300ms var(--ease-smooth);
+  --transition-slow: 600ms var(--ease-out-expo);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-base: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f1f5f9;
+  --bg-elevated: rgba(255, 255, 255, 0.88);
+  --bg-card: rgba(255, 255, 255, 0.86);
+  --bg-card-hover: #ffffff;
+  --bg-header-scrolled: rgba(248, 250, 252, 0.86);
+  --bg-input: #ffffff;
+  --bg-pill: rgba(2, 132, 199, 0.09);
+  --bg-pill-neutral: rgba(15, 23, 42, 0.05);
+  --bg-modal-backdrop: rgba(15, 23, 42, 0.56);
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --border-accent: rgba(2, 132, 199, 0.42);
+
+  --accent-primary: #0284c7;
+  --accent-secondary: #4f46e5;
+  --accent-tertiary: #7c3aed;
+  --accent-emerald: #059669;
+  --accent-amber: #d97706;
+  --accent-rose: #e11d48;
+  --accent-gradient: linear-gradient(135deg, #0284c7 0%, #4f46e5 55%, #7c3aed 100%);
+  --accent-gradient-soft: linear-gradient(135deg, rgba(2, 132, 199, 0.08), rgba(79, 70, 229, 0.08));
+
+  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 24px 56px rgba(15, 23, 42, 0.12);
+  --shadow-glow: 0 0 36px rgba(2, 132, 199, 0.12);
+
+  --grid-dot: rgba(15, 23, 42, 0.11);
+  --aurora-1: rgba(2, 132, 199, 0.14);
+  --aurora-2: rgba(79, 70, 229, 0.11);
+  --aurora-3: rgba(124, 58, 237, 0.08);
+  --marquee-fade: #f8fafc;
+  --portrait-filter: contrast(1.04) brightness(1);
+}
+
+/* ==========================================================================
+   Base Reset & Smooth Typography
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + 12px);
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+  font-family: var(--font-body) !important;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  background-color: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  transition: background-color 350ms var(--ease-smooth), color 350ms var(--ease-smooth);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  color: var(--text-primary);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin-top: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+img {
+  max-width: 100%;
+}
+
+::selection {
+  background: rgba(56, 189, 248, 0.28);
+  color: var(--text-primary);
+}
+
+/* Subtle Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-base);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+  border: 2px solid var(--bg-base);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-primary);
+}
+
+/* Focus ring accessibility */
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   Shared Layout Primitives
+   ========================================================================== */
+
+.pf-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.pf-section {
+  position: relative;
+  padding: 112px 0;
+}
+
+.pf-section-header {
+  max-width: 680px;
+  margin: 0 auto 60px;
+  text-align: center;
+}
+
+.pf-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  margin-bottom: 18px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+  background: var(--bg-pill);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-pill);
+}
+
+.pf-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  box-shadow: 0 0 10px var(--accent-primary);
+}
+
+.pf-section-title {
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.pf-section-subtitle {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.7;
+}
+
+.pf-gradient-text {
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Invert monochrome dark icons (e.g. GitHub) automatically on dark theme */
+[data-theme="dark"] .pf-invert-dark {
+  filter: invert(1) brightness(1.08);
+}
+
+/* Shared Glass Buttons */
+.pf-btn-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 26px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #ffffff;
+  background: var(--accent-gradient);
+  border: none;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25);
+  transition: transform var(--transition-fast), box-shadow var(--transition-base);
+}
+
+.pf-btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%);
+  transform: translateX(-120%);
+  transition: transform 650ms var(--ease-out-expo);
+}
+
+.pf-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(56, 189, 248, 0.34);
+  color: #ffffff;
+}
+
+.pf-btn-primary:hover::before {
+  transform: translateX(120%);
+}
+
+.pf-btn-primary:active {
+  transform: translateY(0);
+}
+
+.pf-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 25px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-base);
+}
+
+.pf-btn-secondary:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-primary);
+  background: var(--bg-card-hover);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-primary);
+}
+
+.pf-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base), background-color var(--transition-base);
+}
+
+/* Section Divider Line */
+.pf-section-divider {
+  height: 1px;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+  opacity: 0.55;
+}
+
+/* ==========================================================================
+   Scroll Reveal System (driven by appRevealOnScroll directive)
+   ========================================================================== */
+
+[appRevealOnScroll] {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 720ms var(--ease-out-expo), transform 720ms var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[appRevealOnScroll="fade-up"],
+[appRevealOnScroll=""] {
+  transform: translateY(28px);
+}
+
+[appRevealOnScroll="fade-down"] {
+  transform: translateY(-24px);
+}
+
+[appRevealOnScroll="fade-left"] {
+  transform: translateX(30px);
+}
+
+[appRevealOnScroll="fade-right"] {
+  transform: translateX(-30px);
+}
+
+[appRevealOnScroll="scale-in"] {
+  transform: scale(0.94);
+}
+
+[appRevealOnScroll].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* ==========================================================================
+   Shared Keyframe Animations
+   ========================================================================== */
+
+@keyframes pf-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pf-float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(28px, -22px, 0) scale(1.06);
+  }
+  66% {
+    transform: translate3d(-18px, 16px, 0) scale(0.96);
+  }
+}
+
+@keyframes pf-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pf-pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes pf-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pf-marquee-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes pf-marquee-right {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes pf-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pf-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   Toastr Customization
+   ========================================================================== */
+
+#toast-container > div {
+  border-radius: 12px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(12px);
+  font-family: var(--font-body);
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  .pf-section {
+    padding: 80px 0;
+  }
+
+  .pf-section-header {
+    margin-bottom: 44px;
+  }
+
+  .pf-container {
+    padding: 0 18px;
+  }
+}
+
+/* ==========================================================================
+   Accessibility: Reduced Motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [appRevealOnScroll] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
