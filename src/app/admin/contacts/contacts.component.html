@@ -1,35 +1,190 @@
-<h2>Conatcts Table</h2>
-<mat-form-field>
-    <!-- <mat-label>Filter</mat-label> -->
-    <input matInput (keyup)="applyFilter($event)" placeholder="Ex. Name" #input>
-</mat-form-field>
-  
-<div class="mat-elevation-z8">
-<table mat-table [dataSource]="dataSource" matSort>
+<section class="contacts-page">
+  <div class="contacts-head">
+    <span class="pf-eyebrow">
+      <span class="pf-eyebrow-dot" aria-hidden="true"></span>
+      Inbox
+    </span>
+    <h1 class="contacts-title">
+      Contact <span class="pf-gradient-text">Submissions</span>
+    </h1>
+    <p class="contacts-subtitle">
+      Messages sent through your portfolio contact form, synced live from Firestore.
+    </p>
+  </div>
 
-    <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Name </th>
-        <td mat-cell *matCellDef="let element"> {{element.name}} </td>
-    </ng-container>
+  <!-- Summary Stats -->
+  <div class="stats-row">
+    <div class="stat-card pf-card">
+      <span class="stat-icon blue"><i class="fa fa-inbox" aria-hidden="true"></i></span>
+      <div>
+        <span class="stat-num">{{ allContacts.length }}</span>
+        <span class="stat-lbl">Total Messages</span>
+      </div>
+    </div>
 
-    <!-- Name Column -->
-    <ng-container matColumnDef="email">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Email </th>
-        <td mat-cell *matCellDef="let element"> {{element.email}} </td>
-    </ng-container>
+    <div class="stat-card pf-card">
+      <span class="stat-icon indigo"><i class="fa fa-filter" aria-hidden="true"></i></span>
+      <div>
+        <span class="stat-num">{{ filteredContacts.length }}</span>
+        <span class="stat-lbl">Matching Filter</span>
+      </div>
+    </div>
 
-    <!-- Weight Column -->
-    <ng-container matColumnDef="message">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Message </th>
-        <td mat-cell *matCellDef="let element"> {{element.message}} </td>
-    </ng-container>
+    <div class="stat-card pf-card">
+      <span class="stat-icon emerald"><i class="fa fa-calendar-o" aria-hidden="true"></i></span>
+      <div>
+        <span class="stat-num stat-date">{{ latestDateLabel }}</span>
+        <span class="stat-lbl">Latest Received</span>
+      </div>
+    </div>
+  </div>
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  <!-- Table Card -->
+  <div class="table-card pf-card">
+    <div class="table-toolbar">
+      <div class="search-box">
+        <i class="fa fa-search search-icon" aria-hidden="true"></i>
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="onSearchChange()"
+          placeholder="Search by name, email, or message..."
+          aria-label="Search contact submissions"
+        />
+        <button
+          *ngIf="searchQuery"
+          type="button"
+          class="clear-search-btn"
+          (click)="clearSearch()"
+          aria-label="Clear search"
+        >
+          <i class="fa fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
 
-    <tr class="mat-row" *matNoDataRow>
-        <td class="mat-cell" colspan="4">No data matching the filter "{{input.value}}"</td>
-    </tr>
-</table>
-<mat-paginator [length]="dataLength" [pageSizeOptions]="[5, 10, 50]" aria-label="Select page">
-</mat-paginator>
+      <label class="page-size-control">
+        <span>Rows</span>
+        <select [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+          <option *ngFor="let opt of pageSizeOptions" [ngValue]="opt">{{ opt }}</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- Loading State -->
+    <div class="state-box" *ngIf="isLoading">
+      <i class="fa fa-spinner fa-spin state-spinner" aria-hidden="true"></i>
+      <p>Loading contact submissions...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="state-box error" *ngIf="!isLoading && loadError">
+      <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+      <p>Unable to load contacts from Firestore. Check your connection or security rules.</p>
+    </div>
+
+    <!-- Table -->
+    <div class="table-scroll" *ngIf="!isLoading && !loadError && pagedContacts.length > 0">
+      <table class="contacts-table">
+        <thead>
+          <tr>
+            <th>
+              <button type="button" class="sort-btn" (click)="toggleSort('name')">
+                <span>Name</span>
+                <i
+                  class="fa"
+                  [ngClass]="sortKey === 'name' ? (sortDir === 'asc' ? 'fa-sort-asc' : 'fa-sort-desc') : 'fa-sort'"
+                  aria-hidden="true"
+                ></i>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="sort-btn" (click)="toggleSort('email')">
+                <span>Email</span>
+                <i
+                  class="fa"
+                  [ngClass]="sortKey === 'email' ? (sortDir === 'asc' ? 'fa-sort-asc' : 'fa-sort-desc') : 'fa-sort'"
+                  aria-hidden="true"
+                ></i>
+              </button>
+            </th>
+            <th>Message</th>
+            <th>
+              <button type="button" class="sort-btn" (click)="toggleSort('createdAt')">
+                <span>Date</span>
+                <i
+                  class="fa"
+                  [ngClass]="sortKey === 'createdAt' ? (sortDir === 'asc' ? 'fa-sort-asc' : 'fa-sort-desc') : 'fa-sort'"
+                  aria-hidden="true"
+                ></i>
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of pagedContacts; trackBy: trackByContact">
+            <td class="cell-name" data-label="Name">
+              <span class="sender-avatar">{{ (item.name || '?')[0] | uppercase }}</span>
+              <span class="sender-name">{{ item.name || 'Unnamed' }}</span>
+            </td>
+            <td class="cell-email" data-label="Email">
+              <div class="email-actions">
+                <a [href]="'mailto:' + item.email" class="email-link">{{ item.email }}</a>
+                <button
+                  type="button"
+                  class="mini-copy-btn"
+                  (click)="copyEmail(item.email)"
+                  [attr.aria-label]="'Copy ' + item.email"
+                  [title]="copiedEmail === item.email ? 'Copied!' : 'Copy email'"
+                >
+                  <i class="fa" [ngClass]="copiedEmail === item.email ? 'fa-check' : 'fa-clone'" aria-hidden="true"></i>
+                </button>
+              </div>
+            </td>
+            <td class="cell-message" data-label="Message">{{ item.message }}</td>
+            <td class="cell-date" data-label="Date">{{ formatDate(item.createdAt) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div class="state-box" *ngIf="!isLoading && !loadError && pagedContacts.length === 0">
+      <i class="fa fa-envelope-open-o" aria-hidden="true"></i>
+      <p *ngIf="searchQuery; else noMessagesYet">
+        No submissions match "<strong>{{ searchQuery }}</strong>".
+      </p>
+      <ng-template #noMessagesYet>
+        <p>No contact submissions yet.</p>
+      </ng-template>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="table-footer" *ngIf="!isLoading && !loadError && filteredContacts.length > 0">
+      <span class="range-info">
+        Showing {{ rangeStart }}–{{ rangeEnd }} of {{ filteredContacts.length }}
+      </span>
+
+      <div class="pager-controls">
+        <button
+          type="button"
+          class="pager-btn"
+          (click)="prevPage()"
+          [disabled]="pageIndex === 0"
+          aria-label="Previous page"
+        >
+          <i class="fa fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        <span class="page-indicator">Page {{ pageIndex + 1 }} / {{ totalPages }}</span>
+        <button
+          type="button"
+          class="pager-btn"
+          (click)="nextPage()"
+          [disabled]="pageIndex >= totalPages - 1"
+          aria-label="Next page"
+        >
+          <i class="fa fa-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

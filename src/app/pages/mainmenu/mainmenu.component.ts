@@ -5,11 +5,13 @@ import {
   OnDestroy,
   OnInit,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { getExperienceInfo, ExperienceInfo } from '../shared/experience.util';
 
 interface NavItem {
   id: string;
   label: string;
+  icon: string;
 }
 
 @Component({
@@ -24,10 +26,10 @@ export class MainmenuComponent implements OnInit, OnDestroy {
   readonly githubUrl = 'https://github.com/ShubhamChaudhari9990';
 
   readonly navItems: NavItem[] = [
-    { id: 'home', label: 'Home' },
-    { id: 'project', label: 'Projects' },
-    { id: 'about', label: 'About' },
-    { id: 'contact', label: 'Contact' },
+    { id: 'home', label: 'Home', icon: 'fa-home' },
+    { id: 'project', label: 'Projects', icon: 'fa-briefcase' },
+    { id: 'about', label: 'About', icon: 'fa-user-o' },
+    { id: 'contact', label: 'Contact', icon: 'fa-envelope-o' },
   ];
 
   activeComponent = 'home';
@@ -41,8 +43,12 @@ export class MainmenuComponent implements OnInit, OnDestroy {
   private sectionObserver?: IntersectionObserver;
   private scrollRafId?: number;
   private readonly boundOnScroll = () => this.scheduleScrollUpdate();
+  private avatarTapCount = 0;
+  private avatarTapTimer?: ReturnType<typeof setTimeout>;
+  private readonly adminShortcutTaps = 5;
+  private readonly adminShortcutWindowMs = 1800;
 
-  constructor(private ngZone: NgZone) {}
+  constructor(private ngZone: NgZone, private router: Router) {}
 
   ngOnInit(): void {
     this.initTheme();
@@ -59,6 +65,7 @@ export class MainmenuComponent implements OnInit, OnDestroy {
     if (this.scrollRafId !== undefined) {
       cancelAnimationFrame(this.scrollRafId);
     }
+    this.resetAvatarTaps();
     this.setBodyScrollLock(false);
   }
 
@@ -173,18 +180,47 @@ export class MainmenuComponent implements OnInit, OnDestroy {
     }
   }
 
+  onModalAvatarClick(): void {
+    this.avatarTapCount++;
+    if (this.avatarTapTimer) {
+      clearTimeout(this.avatarTapTimer);
+    }
+
+    if (this.avatarTapCount >= this.adminShortcutTaps) {
+      this.resetAvatarTaps();
+      this.closeProfileModal();
+      this.router.navigate(['/admin']);
+      return;
+    }
+
+    this.avatarTapTimer = setTimeout(
+      () => this.resetAvatarTaps(),
+      this.adminShortcutWindowMs
+    );
+  }
+
+  private resetAvatarTaps(): void {
+    this.avatarTapCount = 0;
+    if (this.avatarTapTimer) {
+      clearTimeout(this.avatarTapTimer);
+      this.avatarTapTimer = undefined;
+    }
+  }
+
   toggleMobileMenu(): void {
     this.mobileMenuOpen = !this.mobileMenuOpen;
     this.setBodyScrollLock(this.mobileMenuOpen);
   }
 
   openProfileModal(): void {
+    this.resetAvatarTaps();
     this.mobileMenuOpen = false;
     this.profileModalOpen = true;
     this.setBodyScrollLock(true);
   }
 
   closeProfileModal(): void {
+    this.resetAvatarTaps();
     this.profileModalOpen = false;
     this.setBodyScrollLock(false);
   }

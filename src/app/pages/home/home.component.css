@@ -553,7 +553,7 @@
   }
 
   .hero-inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 52px;
     text-align: center;
   }
@@ -562,6 +562,7 @@
   .hero-actions,
   .hero-social-row {
     justify-content: center;
+    flex-wrap: wrap;
   }
 
   .hero-description {
@@ -622,27 +623,31 @@
   }
 
   .float-badge {
-    padding: 7px 11px;
-    font-size: 0.74rem;
+    padding: 6px 10px;
+    font-size: 0.72rem;
+  }
+
+  .social-divider {
+    display: none;
   }
 
   .badge-top-left {
     top: 12px;
-    left: -2px;
+    left: 4px;
   }
 
   .badge-top-right {
-    top: 48px;
-    right: -2px;
+    top: 52px;
+    right: 4px;
   }
 
   .badge-mid-right {
-    bottom: 136px;
-    right: -2px;
+    bottom: 138px;
+    right: 4px;
   }
 
   .badge-bottom-left {
-    bottom: 94px;
-    left: -2px;
+    bottom: 96px;
+    left: 4px;
   }
 }

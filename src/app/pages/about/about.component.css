@@ -1,5 +1,6 @@
 .about-section {
   position: relative;
+  overflow-x: clip;
 }
 
 /* Overview Grid */
@@ -338,21 +339,21 @@
 /* Responsive */
 @media (max-width: 960px) {
   .about-overview {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .skills-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 600px) {
   .overview-story {
-    padding: 24px;
+    padding: 22px 18px;
   }
 
   .capabilities-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .story-facts {
@@ -360,7 +361,7 @@
   }
 
   .timeline {
-    padding-left: 28px;
+    padding-left: 26px;
   }
 
   .timeline-node {
@@ -370,6 +371,6 @@
   }
 
   .timeline-card {
-    padding: 20px;
+    padding: 18px;
   }
 }

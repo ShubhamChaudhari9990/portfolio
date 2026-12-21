@@ -1,7 +1,9 @@
 import { Component } from '@angular/core';
 import { AngularFirestore } from '@angular/fire/compat/firestore';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import emailjs from '@emailjs/browser';
 import { ToastrService } from 'ngx-toastr';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-contact',
@@ -53,9 +55,10 @@ export class ContactComponent {
     };
 
     this.afs
-      .collection('contact')
+      .collection('contactSubmissions')
       .add(payload)
       .then(() => {
+        void this.sendEmailNotification(payload);
         this.isSubmitting = false;
         this.submitSuccess = true;
         this.toastr.success('Message sent successfully! I will get back to you soon.');
@@ -70,6 +73,43 @@ export class ContactComponent {
           'Unable to send right now. Please reach out directly via email or LinkedIn.'
         );
       });
+  }
+
+  private async sendEmailNotification(payload: {
+    name: string;
+    email: string;
+    message: string;
+    createdAt: string;
+  }): Promise<void> {
+    const { serviceId, templateId, publicKey } = environment.emailjs || {};
+    if (!serviceId || !templateId || !publicKey) {
+      return;
+    }
+
+    const templateParams = {
+      name: payload.name,
+      from_name: payload.name,
+      email: payload.email,
+      from_email: payload.email,
+      reply_to: payload.email,
+      message: payload.message,
+      submitted_at: new Date(payload.createdAt).toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      }),
+      to_name: 'Shubham Chaudhari',
+      to_email: this.email,
+    };
+
+    try {
+      await emailjs.send(serviceId, templateId, templateParams, { publicKey });
+    } catch (err) {
+      console.warn('EmailJS notification failed:', err);
+    }
   }
 
   copyEmail(): void {
@@ -102,9 +142,42 @@ export class ContactComponent {
   }
 
   openMail(): void {
-    const subject = 'Portfolio Inquiry';
-    const body = 'Hi Shubham,\n\nI would like to inquire about ';
-    window.location.href = `mailto:${this.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const senderName = String(this.myForm.get('name')?.value || '').trim();
+    const senderEmail = String(this.myForm.get('email')?.value || '').trim();
+    const senderMessage = String(this.myForm.get('message')?.value || '').trim();
+
+    const subject = senderName
+      ? `Portfolio Inquiry from ${senderName}`
+      : "Portfolio Inquiry — Let's Connect";
+
+    const bodyLines = senderMessage
+      ? [
+          'Hi Shubham,',
+          '',
+          senderMessage,
+          '',
+          '---',
+          senderEmail ? `Reply to: ${senderEmail}` : '',
+          `Best regards,`,
+          senderName || '[Your Name]',
+        ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''))
+      : [
+          'Hi Shubham,',
+          '',
+          'I came across your portfolio (https://shubhamchaudhariportfolio.web.app/) and would like to connect with you.',
+          '',
+          'Details:',
+          '- Purpose: [Job Opportunity / Freelance Project / Collaboration]',
+          '- Timeline: ',
+          '- Message: ',
+          '',
+          'Best regards,',
+          senderName || '[Your Name]',
+        ];
+
+    const body = bodyLines.join('\r\n');
+    const mailtoUrl = `mailto:${this.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailtoUrl;
   }
 
   openLinkedInProfile(): void {

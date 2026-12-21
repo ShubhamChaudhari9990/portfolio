@@ -1,22 +1,127 @@
-<div class="form-container">
-    <form [formGroup]="myForm" (ngSubmit)="submitForm()">
-      
-      <label for="introduction">Introduction</label>
-      <textarea id="introduction" name="introduction" rows="3" formControlName="introduction"></textarea>
-  
-      <label for="skill">Skill</label>
-      <input type="text" id="skill" name="skill" formControlName="skill">
-  
-      <label for="projectDescription">Project Description</label>
-      <textarea id="projectDescription" name="projectDescription" rows="3" formControlName="projectDescription"></textarea>
-  
-      <label for="projects">Projects</label>
-      <textarea id="projects" name="projects" rows="3" formControlName="projects"></textarea>
-  
-      <label for="contact">Contact</label>
-      <input type="text" id="contact" name="contact" formControlName="contact">
-  
-      <button type="submit">Submit</button>
+<section class="admin-page">
+  <div class="admin-page-head">
+    <span class="pf-eyebrow">
+      <span class="pf-eyebrow-dot" aria-hidden="true"></span>
+      Content Manager
+    </span>
+    <h1 class="admin-title">
+      Portfolio <span class="pf-gradient-text">About Info</span>
+    </h1>
+    <p class="admin-subtitle">
+      Add or update developer profile details stored in Firestore (<code>about</code> collection).
+    </p>
+  </div>
+
+  <div class="admin-form-card pf-card">
+    <form class="admin-form" [formGroup]="myForm" (ngSubmit)="submitForm()" novalidate>
+      <div class="field-group field-full">
+        <label for="introduction">Introduction</label>
+        <textarea
+          id="introduction"
+          rows="4"
+          formControlName="introduction"
+          placeholder="Write a concise professional introduction..."
+          [class.is-invalid]="myForm.get('introduction')?.invalid && myForm.get('introduction')?.touched"
+        ></textarea>
+        <span
+          class="field-error"
+          *ngIf="myForm.get('introduction')?.hasError('required') && myForm.get('introduction')?.touched"
+        >
+          Introduction is required.
+        </span>
+        <span
+          class="field-error"
+          *ngIf="myForm.get('introduction')?.hasError('minlength') && myForm.get('introduction')?.touched"
+        >
+          Please enter at least 10 characters.
+        </span>
+      </div>
+
+      <div class="field-group">
+        <label for="skill">Skills</label>
+        <input
+          type="text"
+          id="skill"
+          formControlName="skill"
+          placeholder="e.g. Angular, Ionic, Firebase, Node.js"
+          [class.is-invalid]="myForm.get('skill')?.invalid && myForm.get('skill')?.touched"
+        />
+        <span
+          class="field-error"
+          *ngIf="myForm.get('skill')?.hasError('required') && myForm.get('skill')?.touched"
+        >
+          Skill list is required.
+        </span>
+      </div>
+
+      <div class="field-group">
+        <label for="contact">Contact Details</label>
+        <input
+          type="text"
+          id="contact"
+          formControlName="contact"
+          placeholder="e.g. shubhamchaudhari9990@gmail.com"
+          [class.is-invalid]="myForm.get('contact')?.invalid && myForm.get('contact')?.touched"
+        />
+        <span
+          class="field-error"
+          *ngIf="myForm.get('contact')?.hasError('required') && myForm.get('contact')?.touched"
+        >
+          Contact details are required.
+        </span>
+      </div>
+
+      <div class="field-group field-full">
+        <label for="projectDescription">Project Description</label>
+        <textarea
+          id="projectDescription"
+          rows="3"
+          formControlName="projectDescription"
+          placeholder="Summarize your featured project work..."
+          [class.is-invalid]="myForm.get('projectDescription')?.invalid && myForm.get('projectDescription')?.touched"
+        ></textarea>
+        <span
+          class="field-error"
+          *ngIf="myForm.get('projectDescription')?.hasError('required') && myForm.get('projectDescription')?.touched"
+        >
+          Project description is required.
+        </span>
+      </div>
+
+      <div class="field-group field-full">
+        <label for="projects">Projects</label>
+        <textarea
+          id="projects"
+          rows="3"
+          formControlName="projects"
+          placeholder="List project names or links..."
+          [class.is-invalid]="myForm.get('projects')?.invalid && myForm.get('projects')?.touched"
+        ></textarea>
+        <span
+          class="field-error"
+          *ngIf="myForm.get('projects')?.hasError('required') && myForm.get('projects')?.touched"
+        >
+          Projects field is required.
+        </span>
+      </div>
+
+      <div class="form-actions field-full">
+        <button type="button" class="pf-btn-secondary" (click)="resetForm()" [disabled]="isSubmitting">
+          <i class="fa fa-undo" aria-hidden="true"></i>
+          <span>Clear</span>
+        </button>
+
+        <button type="submit" class="pf-btn-primary" [disabled]="isSubmitting">
+          <ng-container *ngIf="!isSubmitting">
+            <i class="fa fa-check" aria-hidden="true"></i>
+            <span>Save Information</span>
+          </ng-container>
+          <ng-container *ngIf="isSubmitting">
+            <i class="fa fa-spinner fa-spin" aria-hidden="true"></i>
+            <span>Saving...</span>
+          </ng-container>
+        </button>
+      </div>
     </form>
   </div>
-  
+</section>

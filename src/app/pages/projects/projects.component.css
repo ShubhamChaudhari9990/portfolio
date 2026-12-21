@@ -1,5 +1,6 @@
 .projects-section {
   position: relative;
+  overflow-x: clip;
 }
 
 /* ==========================================================================
@@ -603,7 +604,7 @@
 /* Responsive */
 @media (max-width: 960px) {
   .project-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
     padding: 22px;
   }
@@ -617,6 +618,15 @@
 @media (max-width: 576px) {
   .project-card {
     padding: 16px;
+  }
+
+  .live-project-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .live-project-card .pf-btn-primary {
+    width: 100%;
   }
 
   .lightbox-dialog {

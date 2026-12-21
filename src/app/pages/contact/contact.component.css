@@ -1,5 +1,6 @@
 .contact-section {
   position: relative;
+  overflow-x: clip;
 }
 
 .contact-grid {
@@ -14,6 +15,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 .channel-intro {
@@ -84,6 +86,7 @@
   color: inherit;
   text-align: left;
   cursor: pointer;
+  flex: 1 1 0;
   min-width: 0;
 }
 
@@ -136,26 +139,54 @@
   white-space: nowrap;
 }
 
-.copy-btn {
+.email-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.email-card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.copy-btn,
+.send-mail-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 14px;
   border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.copy-btn {
   border: 1px solid var(--border-subtle);
   background: var(--bg-pill-neutral);
   color: var(--text-secondary);
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: all var(--transition-fast);
 }
 
 .copy-btn:hover {
   border-color: var(--accent-primary);
   color: var(--accent-primary);
   background: var(--bg-pill);
+}
+
+.send-mail-btn {
+  border: none;
+  background: var(--accent-gradient);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(56, 189, 248, 0.22);
+}
+
+.send-mail-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(56, 189, 248, 0.32);
 }
 
 .channel-arrow {
@@ -173,6 +204,7 @@
 /* Right Form Column */
 .contact-form-card {
   padding: 34px;
+  min-width: 0;
 }
 
 .contact-form-card h3 {
@@ -256,17 +288,36 @@
 /* Responsive */
 @media (max-width: 900px) {
   .contact-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 576px) {
   .contact-form-card,
   .channel-intro {
-    padding: 22px;
+    padding: 20px 18px;
   }
 
   .channel-card {
     padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .channel-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 1rem;
+  }
+
+  .channel-value {
+    font-size: 0.86rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 440px) {
+  .email-card-actions {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -4,6 +4,7 @@
   padding: 64px 0 32px;
   background: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
+  overflow-x: clip;
 }
 
 .footer-top {
@@ -12,6 +13,12 @@
   gap: 40px;
   padding-bottom: 40px;
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.footer-brand,
+.footer-links,
+.footer-connect {
+  min-width: 0;
 }
 
 .footer-logo {
@@ -70,6 +77,7 @@
 
 .footer-socials {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 18px;
 }
@@ -132,14 +140,96 @@
   font-size: 0.78rem !important;
 }
 
-@media (max-width: 768px) {
+/* Tablet: brand full-width, Navigation & Connect side-by-side */
+@media (max-width: 900px) {
   .footer-top {
-    grid-template-columns: 1fr;
-    gap: 30px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .footer-brand p {
+    max-width: 520px;
+  }
+}
+
+/* Mobile: centered compact stack with pill nav row */
+@media (max-width: 640px) {
+  .site-footer {
+    padding: 44px 0 28px;
+    margin-top: 16px;
+  }
+
+  .footer-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-bottom: 28px;
+    text-align: center;
+  }
+
+  .footer-brand p {
+    margin: 0 auto;
+    font-size: 0.9rem;
+  }
+
+  .footer-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px 8px;
+  }
+
+  .footer-links .footer-heading {
+    width: 100%;
+    margin-bottom: 4px;
+  }
+
+  .footer-links button {
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-pill-neutral);
+    font-size: 0.86rem;
+    min-height: 38px;
+  }
+
+  .footer-links button:hover {
+    transform: none;
+    border-color: var(--accent-primary);
+  }
+
+  .footer-connect {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .footer-socials {
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  .footer-socials button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .back-top-btn {
+    width: 100%;
+    max-width: 240px;
+    justify-content: center;
+    padding: 10px 18px;
   }
 
   .footer-bottom {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    padding-top: 20px;
   }
 }

@@ -8,7 +8,6 @@ import { PagenotfoundComponent } from './pagenotfound/pagenotfound.component';
 import { AngularFireModule } from '@angular/fire/compat';
 import { environment } from 'src/environments/environment';
 import { AngularFirestoreModule } from '@angular/fire/compat/firestore';
-import { AngularFireAuthModule } from '@angular/fire/compat/auth';
 import { ToastrModule } from 'ngx-toastr';
 
 @NgModule({
@@ -22,12 +21,16 @@ import { ToastrModule } from 'ngx-toastr';
     BrowserAnimationsModule,
     AngularFireModule.initializeApp(environment.firebaseConfig),
     AngularFirestoreModule,
-    AngularFireAuthModule,
     ToastrModule.forRoot({
-      positionClass: 'toast-bottom-right', // Set the position of the toastr
-      preventDuplicates: true, // Prevent duplicate toasts
-      closeButton: true, // Show close button
-    }),  
+      positionClass: 'toast-bottom-right',
+      preventDuplicates: true,
+      closeButton: true,
+      progressBar: true,
+      timeOut: 3800,
+      extendedTimeOut: 1600,
+      easeTime: 260,
+      tapToDismiss: true,
+    }),
   ],
   providers: [],
   bootstrap: [AppComponent]

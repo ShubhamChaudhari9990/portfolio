@@ -11,7 +11,7 @@
     >
       <span class="brand-avatar-ring">
         <img
-          src="assets/shubham-opt.jpg"
+          src="assets/shubham-profile.jpg"
           alt="Shubham Chaudhari"
           width="40"
           height="40"
@@ -79,12 +79,27 @@
 
 <!-- Mobile Drawer -->
 <div class="mobile-backdrop" *ngIf="mobileMenuOpen" (click)="toggleMobileMenu()"></div>
-<aside class="mobile-drawer" [class.is-open]="mobileMenuOpen" aria-label="Mobile navigation">
+<aside
+  class="mobile-drawer"
+  [class.is-open]="mobileMenuOpen"
+  [attr.aria-hidden]="!mobileMenuOpen"
+  aria-label="Mobile navigation"
+>
   <div class="mobile-drawer-head">
-    <span class="drawer-title">Menu</span>
+    <span class="drawer-brand">
+      <img
+        src="assets/shubham-profile.jpg"
+        alt="Shubham Chaudhari"
+        width="34"
+        height="34"
+        decoding="async"
+        class="drawer-avatar"
+      />
+      <span class="drawer-title">Shubham<span class="brand-dot">.</span></span>
+    </span>
     <button
       type="button"
-      class="icon-action-btn"
+      class="icon-action-btn drawer-close-btn"
       (click)="toggleMobileMenu()"
       aria-label="Close navigation menu"
     >
@@ -98,27 +113,30 @@
       type="button"
       class="mobile-nav-link"
       [class.is-active]="activeComponent === item.id"
-      [style.transitionDelay]="(i * 45) + 'ms'"
+      [style.transitionDelay]="(mobileMenuOpen ? i * 40 : 0) + 'ms'"
       (click)="activateComponent(item.id)"
     >
-      <span class="mobile-nav-index">0{{ i + 1 }}</span>
-      <span>{{ item.label }}</span>
-      <i class="fa fa-angle-right" aria-hidden="true"></i>
+      <span class="mobile-nav-icon" aria-hidden="true">
+        <i class="fa" [ngClass]="item.icon"></i>
+      </span>
+      <span class="mobile-nav-label">{{ item.label }}</span>
+      <i class="fa fa-angle-right mobile-nav-arrow" aria-hidden="true"></i>
     </button>
   </nav>
 
   <div class="mobile-drawer-footer">
     <button type="button" class="pf-btn-primary drawer-cta" (click)="activateComponent('contact')">
-      Let's Connect
+      <span>Let's Connect</span>
+      <i class="fa fa-arrow-right" aria-hidden="true"></i>
     </button>
     <div class="mobile-socials">
-      <button type="button" (click)="openMail()" aria-label="Email">
-        <i class="fa fa-envelope" aria-hidden="true"></i>
+      <button type="button" (click)="openMail()" aria-label="Email" title="Email">
+        <i class="fa fa-envelope-o" aria-hidden="true"></i>
       </button>
-      <button type="button" (click)="openLinkedInProfile()" aria-label="LinkedIn">
+      <button type="button" (click)="openLinkedInProfile()" aria-label="LinkedIn" title="LinkedIn">
         <i class="fa fa-linkedin" aria-hidden="true"></i>
       </button>
-      <button type="button" (click)="openGithubProfile()" aria-label="GitHub">
+      <button type="button" (click)="openGithubProfile()" aria-label="GitHub" title="GitHub">
         <i class="fa fa-github" aria-hidden="true"></i>
       </button>
     </div>
@@ -161,13 +179,14 @@
     <div class="modal-body-content">
       <div class="modal-avatar-wrap">
         <img
-          src="assets/shubham-opt.jpg"
+          src="assets/shubham-profile.jpg"
           alt="Shubham Chaudhari portrait"
           width="108"
           height="108"
           loading="lazy"
           decoding="async"
           class="modal-avatar"
+          (click)="onModalAvatarClick()"
         />
         <span class="modal-status-dot" title="Available for opportunities"></span>
       </div>

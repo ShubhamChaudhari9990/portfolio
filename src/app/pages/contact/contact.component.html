@@ -30,8 +30,8 @@
           </p>
         </div>
 
-        <!-- Email Card with Copy Action -->
-        <div class="channel-card pf-card">
+        <!-- Email Card with Copy & Send Mail Actions -->
+        <div class="channel-card email-card pf-card">
           <button type="button" class="channel-main" (click)="openMail()">
             <span class="channel-icon email-accent">
               <i class="fa fa-envelope-o" aria-hidden="true"></i>
@@ -41,16 +41,30 @@
               <span class="channel-value">{{ email }}</span>
             </span>
           </button>
-          <button
-            type="button"
-            class="copy-btn"
-            (click)="copyEmail()"
-            [attr.aria-label]="emailCopied ? 'Email copied' : 'Copy email address'"
-            [title]="emailCopied ? 'Copied!' : 'Copy email'"
-          >
-            <i class="fa" [ngClass]="emailCopied ? 'fa-check' : 'fa-clone'" aria-hidden="true"></i>
-            <span>{{ emailCopied ? 'Copied' : 'Copy' }}</span>
-          </button>
+
+          <div class="email-card-actions">
+            <button
+              type="button"
+              class="copy-btn"
+              (click)="copyEmail()"
+              [attr.aria-label]="emailCopied ? 'Email copied' : 'Copy email address'"
+              [title]="emailCopied ? 'Copied!' : 'Copy email'"
+            >
+              <i class="fa" [ngClass]="emailCopied ? 'fa-check' : 'fa-clone'" aria-hidden="true"></i>
+              <span>{{ emailCopied ? 'Copied' : 'Copy' }}</span>
+            </button>
+
+            <button
+              type="button"
+              class="send-mail-btn"
+              (click)="openMail()"
+              aria-label="Open pre-formatted email draft"
+              title="Open formatted email"
+            >
+              <i class="fa fa-paper-plane-o" aria-hidden="true"></i>
+              <span>Send Mail</span>
+            </button>
+          </div>
         </div>
 
         <!-- LinkedIn Card -->
