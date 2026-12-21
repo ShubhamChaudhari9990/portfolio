@@ -20,21 +20,30 @@ jobs:
           node-version: 20
           cache: npm
 
+      - name: Check required GitHub Secrets
+        env:
+          PROD_ENV: ${{ secrets.PROD_ENV }}
+          DEV_ENV: ${{ secrets.DEV_ENV }}
+        run: |
+          missing=""
+          [ -z "$PROD_ENV" ] && missing="$missing PROD_ENV"
+          [ -z "$DEV_ENV" ] && missing="$missing DEV_ENV"
+          if [ -n "$missing" ]; then
+            echo "Missing GitHub Repository Secrets:$missing" >&2
+            exit 1
+          fi
+
       - name: Install dependencies
         run: npm ci
 
       - name: Restore gitignored environment files
         env:
-          ENVIRONMENT_TS: ${{ secrets.ENVIRONMENT_TS }}
-          ENVIRONMENT_DEV_TS: ${{ secrets.ENVIRONMENT_DEV_TS }}
+          PROD_ENV: ${{ secrets.PROD_ENV }}
+          DEV_ENV: ${{ secrets.DEV_ENV }}
         run: |
-          if [ -z "$ENVIRONMENT_TS" ] || [ -z "$ENVIRONMENT_DEV_TS" ]; then
-            echo "Missing required secrets: ENVIRONMENT_TS and/or ENVIRONMENT_DEV_TS" >&2
-            exit 1
-          fi
           mkdir -p src/environments
-          printf '%s\n' "$ENVIRONMENT_TS" > src/environments/environment.ts
-          printf '%s\n' "$ENVIRONMENT_DEV_TS" > src/environments/environment.development.ts
+          printf '%s\n' "$PROD_ENV" > src/environments/environment.ts
+          printf '%s\n' "$DEV_ENV" > src/environments/environment.development.ts
 
       - name: Build production bundle
         run: npx ng build --configuration production

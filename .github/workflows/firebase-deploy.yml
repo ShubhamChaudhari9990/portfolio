@@ -25,35 +25,42 @@ jobs:
           node-version: 20
           cache: npm
 
+      - name: Check required GitHub Secrets
+        env:
+          PROD_ENV: ${{ secrets.PROD_ENV }}
+          DEV_ENV: ${{ secrets.DEV_ENV }}
+          CICD_SECRET: ${{ secrets.CICD_SECRET }}
+        run: |
+          missing=""
+          [ -z "$PROD_ENV" ] && missing="$missing PROD_ENV"
+          [ -z "$DEV_ENV" ] && missing="$missing DEV_ENV"
+          [ -z "$CICD_SECRET" ] && missing="$missing CICD_SECRET"
+          if [ -n "$missing" ]; then
+            echo "Missing GitHub Repository Secrets:$missing" >&2
+            exit 1
+          fi
+
       - name: Install dependencies
         run: npm ci
 
       - name: Restore gitignored environment files
         env:
-          ENVIRONMENT_TS: ${{ secrets.ENVIRONMENT_TS }}
-          ENVIRONMENT_DEV_TS: ${{ secrets.ENVIRONMENT_DEV_TS }}
+          PROD_ENV: ${{ secrets.PROD_ENV }}
+          DEV_ENV: ${{ secrets.DEV_ENV }}
         run: |
-          if [ -z "$ENVIRONMENT_TS" ] || [ -z "$ENVIRONMENT_DEV_TS" ]; then
-            echo "Missing required secrets: ENVIRONMENT_TS and/or ENVIRONMENT_DEV_TS" >&2
-            exit 1
-          fi
           mkdir -p src/environments
-          printf '%s\n' "$ENVIRONMENT_TS" > src/environments/environment.ts
-          printf '%s\n' "$ENVIRONMENT_DEV_TS" > src/environments/environment.development.ts
+          printf '%s\n' "$PROD_ENV" > src/environments/environment.ts
+          printf '%s\n' "$DEV_ENV" > src/environments/environment.development.ts
 
       - name: Build production bundle
         run: npx ng build --configuration production
 
       - name: Deploy Hosting & Firestore Rules
         env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          CICD_SECRET: ${{ secrets.CICD_SECRET }}
         run: |
-          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
-            echo "Missing required secret: FIREBASE_SERVICE_ACCOUNT" >&2
-            exit 1
-          fi
           SA_PATH="$RUNNER_TEMP/firebase-sa.json"
-          printf '%s\n' "$FIREBASE_SERVICE_ACCOUNT" > "$SA_PATH"
+          printf '%s\n' "$CICD_SECRET" > "$SA_PATH"
           GOOGLE_APPLICATION_CREDENTIALS="$SA_PATH" npx -y firebase-tools@latest deploy \
             --only hosting,firestore:rules \
             --non-interactive \
