@@ -1,0 +1,64 @@
+name: Build & Deploy Portfolio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-prod-deploy
+  cancel-in-progress: false
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Restore gitignored environment files
+        env:
+          ENVIRONMENT_TS: ${{ secrets.ENVIRONMENT_TS }}
+          ENVIRONMENT_DEV_TS: ${{ secrets.ENVIRONMENT_DEV_TS }}
+        run: |
+          if [ -z "$ENVIRONMENT_TS" ] || [ -z "$ENVIRONMENT_DEV_TS" ]; then
+            echo "Missing required secrets: ENVIRONMENT_TS and/or ENVIRONMENT_DEV_TS" >&2
+            exit 1
+          fi
+          mkdir -p src/environments
+          printf '%s\n' "$ENVIRONMENT_TS" > src/environments/environment.ts
+          printf '%s\n' "$ENVIRONMENT_DEV_TS" > src/environments/environment.development.ts
+
+      - name: Build production bundle
+        run: npx ng build --configuration production
+
+      - name: Deploy Hosting & Firestore Rules
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "Missing required secret: FIREBASE_SERVICE_ACCOUNT" >&2
+            exit 1
+          fi
+          SA_PATH="$RUNNER_TEMP/firebase-sa.json"
+          printf '%s\n' "$FIREBASE_SERVICE_ACCOUNT" > "$SA_PATH"
+          GOOGLE_APPLICATION_CREDENTIALS="$SA_PATH" npx -y firebase-tools@latest deploy \
+            --only hosting,firestore:rules \
+            --non-interactive \
+            --project shubhamchaudhariportfolio
+
+      - name: Clean up temporary service account file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firebase-sa.json"

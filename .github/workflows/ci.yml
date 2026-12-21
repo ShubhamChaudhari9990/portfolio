@@ -1,0 +1,40 @@
+name: PR Build Check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build_check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Restore gitignored environment files
+        env:
+          ENVIRONMENT_TS: ${{ secrets.ENVIRONMENT_TS }}
+          ENVIRONMENT_DEV_TS: ${{ secrets.ENVIRONMENT_DEV_TS }}
+        run: |
+          if [ -z "$ENVIRONMENT_TS" ] || [ -z "$ENVIRONMENT_DEV_TS" ]; then
+            echo "Missing required secrets: ENVIRONMENT_TS and/or ENVIRONMENT_DEV_TS" >&2
+            exit 1
+          fi
+          mkdir -p src/environments
+          printf '%s\n' "$ENVIRONMENT_TS" > src/environments/environment.ts
+          printf '%s\n' "$ENVIRONMENT_DEV_TS" > src/environments/environment.development.ts
+
+      - name: Build production bundle
+        run: npx ng build --configuration production
